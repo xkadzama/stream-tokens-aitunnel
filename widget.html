@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Stream Tokens</title>
+  </head>
+
+  <body class="widget-body">
+    <div class="widget-root">
+      <button
+        id="notch-pill"
+        class="notch-pill"
+        type="button"
+        aria-expanded="false"
+        aria-label="Открыть виджет Stream Tokens"
+      >
+        <span id="pill-status" class="pill-status" data-state="idle" aria-hidden="true"></span>
+        <span id="pill-text" class="pill-text">Загрузка…</span>
+        <svg class="pill-chevron" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3.5 6l4.5 4.5L12.5 6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+
+      <section id="widget-panel" class="widget-panel" aria-label="Баланс AITunnel">
+        <header class="panel-head">
+          <span class="panel-brand">
+            <span class="panel-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                <rect width="32" height="32" rx="9" fill="#F6CE4B" />
+                <path
+                  d="M6.5 11.5l5.4 3.7 5.2-5 8.6 11.6"
+                  fill="none"
+                  stroke="#12263A"
+                  stroke-width="2.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle
+                  cx="25.7"
+                  cy="21.8"
+                  r="2.5"
+                  fill="#F7F8F4"
+                  stroke="#12263A"
+                  stroke-width="1.6"
+                />
+              </svg>
+            </span>
+            <span class="panel-title">Stream Tokens</span>
+          </span>
+
+          <span class="panel-head-actions">
+            <span id="panel-status" class="panel-status" data-state="idle">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="panel-status-text">Ожидание</span>
+            </span>
+            <button
+              id="panel-collapse"
+              class="panel-icon-button"
+              type="button"
+              aria-label="Свернуть виджет"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path
+                  d="M4.5 12.5L10 7l5.5 5.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </span>
+        </header>
+
+        <div class="panel-balance">
+          <span class="panel-label">Баланс</span>
+          <div id="panel-balance-row" class="panel-balance-value">
+            <span id="panel-balance">—</span>
+            <span class="panel-currency">₽</span>
+          </div>
+          <p id="panel-delta" class="panel-delta">Ждём первый замер</p>
+        </div>
+
+        <div id="panel-message" class="panel-message" hidden>
+          <p>
+            Ключ AITunnel ещё не подключён. Откройте приложение и сохраните
+            ключ — виджет подхватит его автоматически.
+          </p>
+        </div>
+
+        <div id="panel-error" class="panel-error" role="alert" hidden></div>
+
+        <div id="panel-data">
+          <div class="panel-stats">
+            <div class="panel-stat">
+              <span class="mini-label">Сегодня</span>
+              <span id="panel-today-cost" class="mini-value">—</span>
+            </div>
+            <div class="panel-stat">
+              <span class="mini-label">Запросы</span>
+              <span id="panel-today-requests" class="mini-value">—</span>
+            </div>
+            <div class="panel-stat">
+              <span class="mini-label">Токены</span>
+              <span id="panel-today-tokens" class="mini-value">—</span>
+            </div>
+          </div>
+
+          <div class="panel-chart-wrap">
+            <canvas
+              id="panel-chart"
+              role="img"
+              aria-label="График изменения баланса AITunnel"
+            ></canvas>
+          </div>
+
+          <div id="panel-budget" class="panel-budget" hidden>
+            <div class="panel-budget-top">
+              <span class="mini-label">Бюджет ключа</span>
+              <span id="panel-budget-text" class="panel-budget-text">—</span>
+            </div>
+            <div class="panel-budget-bar" role="presentation">
+              <span id="panel-budget-fill" class="panel-budget-fill"></span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="panel-foot">
+          <button id="panel-open-app" class="widget-btn widget-btn-accent" type="button">
+            Открыть приложение
+          </button>
+          <button id="panel-settings" class="widget-btn" type="button">
+            Настройки
+          </button>
+          <span id="panel-updated" class="panel-updated"></span>
+        </footer>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

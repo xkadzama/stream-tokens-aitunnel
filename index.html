@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Stream Tokens</title>
+  </head>
+
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="presentation">
+              <rect width="32" height="32" rx="9" fill="#F6CE4B" />
+              <path
+                d="M6.5 11.5l5.4 3.7 5.2-5 8.6 11.6"
+                fill="none"
+                stroke="#12263A"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle
+                cx="25.7"
+                cy="21.8"
+                r="2.5"
+                fill="#F7F8F4"
+                stroke="#12263A"
+                stroke-width="1.6"
+              />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <h1>Stream Tokens</h1>
+            <p class="brand-sub">Баланс AITunnel в реальном времени</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="connection" class="connection" data-state="idle">
+            <span class="pulse" aria-hidden="true"></span>
+            <span id="connection-text">Ожидание</span>
+          </span>
+          <button id="settings-btn" class="btn btn-ghost" type="button">
+            Настройки
+          </button>
+        </div>
+      </header>
+
+      <div id="banner" class="banner" role="alert" hidden>
+        <div class="banner-body">
+          <strong id="banner-title"></strong>
+          <span id="banner-text"></span>
+        </div>
+        <button id="banner-retry" class="btn btn-small" type="button">
+          Повторить
+        </button>
+      </div>
+
+      <section id="onboarding" class="meter onboarding" hidden>
+        <h2>Подключите ключ AITunnel</h2>
+        <p class="onboarding-copy">
+          Приложение опрашивает баланс и показывает, сколько денег и токенов
+          уходит на запросы. Ключ сохраняется в связке ключей macOS и после
+          сохранения в интерфейсе не показывается.
+        </p>
+        <form id="onboarding-form" class="key-form" novalidate>
+          <label class="sr-only" for="onboarding-key">API-ключ</label>
+          <input
+            id="onboarding-key"
+            name="key"
+            type="password"
+            placeholder="sk-aitunnel-…"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+          />
+          <button class="btn btn-primary" type="submit">Сохранить ключ</button>
+        </form>
+        <p id="onboarding-error" class="inline-error" role="alert"></p>
+        <p class="onboarding-hint">
+          Подойдёт обычный API-ключ или ключ управления с правами
+          <code>billing:read</code> и <code>usage:read</code>.</p>
+      </section>
+
+      <main id="dashboard" hidden>
+        <section class="meter" aria-labelledby="balance-title">
+          <div class="meter-head">
+            <div class="meter-lead">
+              <h2 id="balance-title" class="meter-label">Баланс</h2>
+              <div class="meter-value">
+                <span id="balance-value">—</span>
+                <span class="meter-currency">₽</span>
+              </div>
+              <p id="balance-delta" class="meter-delta">Ждём первый замер баланса</p>
+            </div>
+
+            <div
+              class="segmented"
+              role="group"
+              aria-label="Окно графика"
+            >
+              <button type="button" data-window="900" aria-pressed="false">
+                15 мин
+              </button>
+              <button type="button" data-window="3600" aria-pressed="true">
+                1 час
+              </button>
+              <button type="button" data-window="21600" aria-pressed="false">
+                6 часов
+              </button>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas
+              id="chart"
+              role="img"
+              aria-label="График изменения баланса AITunnel по замерам"
+            ></canvas>
+          </div>
+
+          <div class="meter-foot">
+            <span id="updated-at">Ожидаем первый ответ</span>
+            <span id="poll-note"></span>
+          </div>
+        </section>
+
+        <section class="stats" aria-label="Сводка">
+          <div class="stat stat-today">
+            <h2 class="section-title">Сегодня</h2>
+            <div class="stat-grid">
+              <div class="stat-item">
+                <span class="stat-label">Расход</span>
+                <span id="today-cost" class="stat-value">—</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Запросы</span>
+                <span id="today-requests" class="stat-value">—</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Токены</span>
+                <span id="today-tokens" class="stat-value">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat stat-budget">
+            <h2 class="section-title">Бюджет ключа</h2>
+            <div class="budget-top">
+              <span id="budget-remaining" class="stat-value">—</span>
+              <span id="budget-caption" class="budget-caption"></span>
+            </div>
+            <div
+              id="budget-bar"
+              class="budget-bar"
+              role="progressbar"
+              aria-label="Остаток бюджета ключа"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <span id="budget-fill" class="budget-fill"></span>
+            </div>
+            <p id="budget-note" class="budget-note">Загружаем…</p>
+            <p id="budget-reset" class="budget-note budget-reset"></p>
+          </div>
+
+          <div class="stat stat-week">
+            <h2 class="section-title">Последние 7 дней</h2>
+            <div id="week-bars" class="week-bars"></div>
+            <p id="week-note" class="budget-note">Загружаем…</p>
+          </div>
+        </section>
+
+        <section class="requests" aria-labelledby="requests-title">
+          <div class="requests-head">
+            <h2 id="requests-title" class="section-title">Последние запросы</h2>
+            <span id="requests-hint" class="requests-hint"></span>
+          </div>
+          <div id="requests-table-wrap" class="table-wrap" hidden>
+            <table class="requests-table">
+              <thead>
+                <tr>
+                  <th scope="col">Время</th>
+                  <th scope="col">Модель</th>
+                  <th scope="col" class="num">Токены</th>
+                  <th scope="col" class="num">Стоимость</th>
+                </tr>
+              </thead>
+              <tbody id="requests-body"></tbody>
+            </table>
+          </div>
+          <p id="requests-empty" class="empty" hidden>
+            Запросов пока нет. Как только DeepSeek Harness обратится к AITunnel,
+            они появятся здесь.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <dialog
+      id="settings-dialog"
+      class="settings-dialog"
+      aria-labelledby="settings-title"
+    >
+      <form id="settings-form" class="settings-form" novalidate>
+        <h2 id="settings-title">Настройки</h2>
+        <p id="settings-key-status" class="settings-status"></p>
+
+        <label class="field">
+          <span class="field-label">Новый API-ключ</span>
+          <input
+            id="settings-key"
+            type="password"
+            placeholder="Оставьте пустым, чтобы не менять"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <span class="field-hint"
+            >Вставьте ключ, только если хотите заменить сохранённый.</span
+          >
+        </label>
+
+        <label class="field">
+          <span class="field-label">Адрес API</span>
+          <select id="settings-base">
+            <option value="https://api.aitunnel.ru/v1">
+              api.aitunnel.ru — основной
+            </option>
+            <option value="https://ru-api.aitunnel.ru/v1">
+              ru-api.aitunnel.ru — зеркало
+            </option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Интервал опроса</span>
+          <select id="settings-interval">
+            <option value="2">каждые 2 секунды</option>
+            <option value="3">каждые 3 секунды</option>
+            <option value="5">каждые 5 секунд</option>
+            <option value="10">каждые 10 секунд</option>
+            <option value="15">каждые 15 секунд</option>
+            <option value="30">каждые 30 секунд</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Тема</span>
+          <select id="settings-theme">
+            <option value="light">Светлая</option>
+            <option value="dark">Тёмная</option>
+            <option value="system">Как в системе</option>
+          </select>
+          <span class="field-hint"
+            >Применяется сразу, сохраняется кнопкой «Сохранить».</span
+          >
+        </label>
+
+        <label class="toggle-field">
+          <input id="settings-widget" type="checkbox" checked />
+          <span class="toggle-copy">
+            <span class="field-label">Виджет под чёлкой</span>
+            <span class="field-hint"
+              >Плавающая мини-панель с балансом поверх всех окон. Нажмите на
+              неё, чтобы раскрыть подробности.</span
+            >
+          </span>
+        </label>
+
+        <p id="settings-error" class="inline-error" role="alert"></p>
+
+        <div class="dialog-actions">
+          <button
+            id="delete-key"
+            class="btn btn-danger-ghost btn-small"
+            type="button"
+          >
+            Удалить ключ
+          </button>
+          <span class="spacer"></span>
+          <button id="settings-cancel" class="btn btn-ghost" type="button">
+            Отмена
+          </button>
+          <button id="settings-save" class="btn btn-primary" type="submit">
+            Сохранить
+          </button>
+        </div>
+        <button id="quit-app" class="quit-app" type="button">
+          Завершить приложение
+        </button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

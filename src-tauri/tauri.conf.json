@@ -1,0 +1,70 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Stream Tokens",
+  "version": "0.1.0",
+  "identifier": "dev.macxoce.streamtokens",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Stream Tokens",
+        "width": 1100,
+        "height": 840,
+        "minWidth": 760,
+        "minHeight": 640,
+        "center": true,
+        "resizable": true,
+        "create": false
+      },
+      {
+        "label": "notch",
+        "title": "Stream Tokens",
+        "url": "widget.html",
+        "width": 204,
+        "height": 40,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "closable": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "focus": false,
+        "focusable": true,
+        "acceptFirstMouse": true,
+        "visible": false,
+        "visibleOnAllWorkspaces": true,
+        "create": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost ws://localhost:1420 http://localhost:1420"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Utility",
+    "shortDescription": "Баланс и расход токенов AITunnel в реальном времени",
+    "longDescription": "Stream Tokens опрашивает баланс AITunnel и показывает, сколько денег и токенов уходит на запросы моделей. Ключ хранится в связке ключей macOS.",
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  }
+}
