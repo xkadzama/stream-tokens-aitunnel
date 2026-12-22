@@ -582,6 +582,14 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && state.expanded) setExpanded(false);
 });
 
+window.addEventListener("contextmenu", (event) => {
+  event.preventDefault();
+  if (!isTauri) return;
+  void api.showWidgetMenu().catch(() => {
+    // The menu is a convenience; polling and quit via settings keep working.
+  });
+});
+
 panelOpenApp.addEventListener("click", () => {
   void openApp(false);
 });

@@ -327,6 +327,7 @@ export async function mockInvoke(
     case "set_notch_layout":
     case "show_main_window":
     case "set_window_theme":
+    case "show_widget_menu":
     case "quit_app":
       return undefined;
 

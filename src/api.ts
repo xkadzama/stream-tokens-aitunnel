@@ -77,5 +77,6 @@ export const api = {
     call<void>("show_main_window", { openSettings }),
   setWindowTheme: (theme: ThemePreference) =>
     call<void>("set_window_theme", { theme }),
+  showWidgetMenu: () => call<void>("show_widget_menu"),
   quitApp: () => call<void>("quit_app"),
 };

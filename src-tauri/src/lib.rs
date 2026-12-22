@@ -6,6 +6,7 @@ use keyring::Entry;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use tauri::menu::{ContextMenu, Menu, MenuItem};
 use tauri::{AppHandle, Emitter, Manager, RunEvent, State};
 
 const KEYCHAIN_SERVICE: &str = "dev.macxoce.streamtokens";
@@ -673,6 +674,26 @@ fn show_main_window(app: AppHandle, open_settings: Option<bool>) -> Result<(), C
 }
 
 #[tauri::command]
+async fn show_widget_menu(app: AppHandle) -> Result<(), CommandError> {
+    let webview_window = app
+        .get_webview_window("notch")
+        .ok_or_else(|| CommandError::new("Окно виджета не найдено."))?;
+    let window = webview_window.as_ref().window();
+    let quit_item = MenuItem::with_id(
+        &app,
+        "widget-quit",
+        "Завершить работу приложения",
+        true,
+        None::<&str>,
+    )
+    .map_err(|e| CommandError::new(format!("Не удалось создать меню виджета: {e}")))?;
+    let menu = Menu::with_items(&app, &[&quit_item])
+        .map_err(|e| CommandError::new(format!("Не удалось создать меню виджета: {e}")))?;
+    menu.popup(window)
+        .map_err(|e| CommandError::new(format!("Не удалось показать меню виджета: {e}")))
+}
+
+#[tauri::command]
 fn set_window_theme(app: AppHandle, theme: String) -> Result<(), CommandError> {
     let window = app
         .get_webview_window("main")
@@ -759,6 +780,11 @@ pub fn run() {
                 }
             }
         })
+        .on_menu_event(|app, event| {
+            if event.id().as_ref() == "widget-quit" {
+                app.exit(0);
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             get_settings,
             save_settings,
@@ -769,6 +795,7 @@ pub fn run() {
             get_widget_details,
             set_notch_layout,
             show_main_window,
+            show_widget_menu,
             set_window_theme,
             quit_app
         ])
